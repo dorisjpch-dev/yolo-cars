@@ -1,0 +1,35 @@
+{
+  "name": "yolo-cars",
+  "private": true,
+  "packageManager": "pnpm@10.20.0",
+  "scripts": {
+    "eas": "bash scripts/eas.sh",
+    "typecheck": "tsc -p packages/tokens --noEmit && tsc -p packages/ui --noEmit && tsc -p packages/mock-client --noEmit && tsc -p apps/yolo-drive --noEmit && tsc -p apps/yolo-smart --noEmit && tsc -p apps/yolo-go --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "jest",
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && husky || true"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": "prettier --write"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.20.8",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "^58.0.4",
+    "eslint-config-prettier": "^10.2.0",
+    "husky": "^9.1.7",
+    "jest": "^30.5.2",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2",
+    "ts-jest": "^29.4.15",
+    "typescript": "~6.0.3"
+  }
+}

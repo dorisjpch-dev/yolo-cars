@@ -1,0 +1,128 @@
+openapi: 3.1.0
+info:
+  title: Yolo Go
+  version: 0.1.0
+  description: Contrato del mock de Go. Los días se cuentan en America/Argentina/Buenos_Aires. Los montos son centavos enteros de ARS.
+paths:
+  /v1/go/search:
+    post:
+      operationId: search
+      summary: Cupo por categoría en el rango.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pickupAt, returnAt]
+              properties:
+                pickupAt: { type: string, format: date-time }
+                returnAt: { type: string, format: date-time }
+      responses:
+        "200":
+          description: Categorías con available, asientos, valijas y imageUrl. La foto es una clave car:<modelo> que la app resuelve a un recorte incluido en packages/ui, o un enlace https.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  categories:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        [
+                          id,
+                          name,
+                          group,
+                          seats,
+                          bags,
+                          doors,
+                          transmission,
+                          features,
+                          dailyRateCents,
+                          units,
+                          available,
+                          imageUrl,
+                        ]
+                      properties:
+                        id: { type: string }
+                        name: { type: string }
+                        group: { type: string }
+                        seats: { type: integer }
+                        bags: { type: integer }
+                        doors: { type: integer }
+                        transmission: { type: string, enum: [manual, automatic] }
+                        features:
+                          type: array
+                          items: { type: string }
+                        dailyRateCents: { type: integer }
+                        units: { type: integer }
+                        available: { type: integer }
+                        imageUrl: { type: string, format: uri }
+        "400":
+          description: error rango.
+  /v1/go/quotes:
+    post:
+      operationId: issueQuote
+      summary: Cotiza y guarda quotedAt. Vence a los 15 minutos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [categoryId, pickupAt, returnAt, coverageDailyCents, extrasDailyCents]
+              properties:
+                categoryId: { type: string }
+                pickupAt: { type: string, format: date-time }
+                returnAt: { type: string, format: date-time }
+                coverageDailyCents: { type: integer }
+                extrasDailyCents: { type: integer }
+      responses:
+        "200":
+          description: Cotización con id, days, totalCents y quotedAt.
+        "400":
+          description: error rango o categoria.
+  /v1/go/reservations:
+    post:
+      operationId: createReservation
+      summary: Confirma si hay cupo y la cotización sigue vigente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [categoryId, pickupAt, returnAt, quoteId]
+              properties:
+                categoryId: { type: string }
+                pickupAt: { type: string, format: date-time }
+                returnAt: { type: string, format: date-time }
+                coverageDailyCents: { type: integer }
+                extrasDailyCents: { type: integer }
+                holderName: { type: string }
+                holderEmail: { type: string }
+                quoteId: { type: string }
+                paymentMethod: { type: string, enum: [tarjeta, transferencia, efectivo] }
+      responses:
+        "200":
+          description: Reserva confirmada.
+        "409":
+          description: error stock o cotizacion.
+        "400":
+          description: error rango o categoria.
+  /v1/go/reservations/{id}/cancel:
+    post:
+      operationId: cancelReservation
+      summary: Cancela y libera el cupo.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Reserva cancelada.
+        "404":
+          description: error reserva.

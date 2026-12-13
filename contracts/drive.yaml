@@ -1,0 +1,91 @@
+openapi: 3.1.0
+info:
+  title: Yolo Drive
+  version: 0.1.0
+  description: Contrato del mock de Drive. Los montos son centavos enteros de ARS.
+paths:
+  /v1/drive/session:
+    post:
+      operationId: signIn
+      summary: Abre la sesión de un conductor de la semilla.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        "200":
+          description: Conductor activo.
+        "401":
+          description: Credencial inválida. error credencial.
+        "403":
+          description: Cuenta bloqueada. error bloqueada.
+  /v1/drive/me/vehicle:
+    get:
+      operationId: getVehicle
+      summary: Vehículo asignado. Puede no haber uno.
+      responses:
+        "200":
+          description: Vehículo o vacío.
+  /v1/drive/me/ledger:
+    get:
+      operationId: listLedger
+      summary: Movimientos del conductor, con dueSoon si vencen en 7 días.
+      responses:
+        "200":
+          description: Lista de movimientos en centavos.
+  /v1/drive/me/documents:
+    get:
+      operationId: listDocuments
+      summary: Documentos del vehículo, con tono vigente, por-vencer, vencido o sin-fecha.
+      responses:
+        "200":
+          description: Lista de documentos.
+  /v1/drive/payments:
+    post:
+      operationId: startPayment
+      summary: Crea un intento en redirecting. La misma clave y el mismo conductor devuelven el mismo intento.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [installments, idempotencyKey]
+              properties:
+                installments: { type: integer, minimum: 1, maximum: 6 }
+                amountCents: { type: integer, description: Si se omite, usa el saldo completo. }
+                idempotencyKey: { type: string }
+      responses:
+        "200":
+          description: Intento nuevo o el ya creado con esa clave.
+        "409":
+          description: error sin-saldo, bloqueada o monto.
+  /v1/drive/payments/{id}/complete:
+    post:
+      operationId: completePayment
+      summary: Cierra el intento. Solo succeeded descuenta el saldo, y una sola vez.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [outcome]
+              properties:
+                outcome:
+                  type: string
+                  enum: [succeeded, cancelled, failed]
+      responses:
+        "200":
+          description: Intento actualizado.

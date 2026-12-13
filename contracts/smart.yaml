@@ -1,0 +1,98 @@
+openapi: 3.1.0
+info:
+  title: Yolo Smart
+  version: 0.1.0
+  description: Contrato del mock de Smart. La oferta se tipea. Los montos son centavos enteros de ARS.
+paths:
+  /v1/smart/sign-up:
+    post:
+      operationId: smartSignUp
+      summary: Deja el alta pendiente de código.
+      responses:
+        "200":
+          description: Usuario sin verificar.
+        "409":
+          description: error existente.
+  /v1/smart/verify:
+    post:
+      operationId: smartVerify
+      summary: Acepta el código de la demo.
+      responses:
+        "200":
+          description: Cuenta verificada.
+        "400":
+          description: error codigo o cuenta.
+  /v1/smart/session:
+    post:
+      operationId: smartSignIn
+      summary: Entra si la cuenta está verificada.
+      responses:
+        "200":
+          description: Sesión.
+        "401":
+          description: error credencial.
+        "403":
+          description: error pendiente.
+  /v1/smart/me/target:
+    put:
+      operationId: smartSetTarget
+      summary: Guarda la meta por hora o por kilómetro.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mode, amountCents]
+              properties:
+                mode: { type: string, enum: [per_hour, per_km] }
+                amountCents: { type: integer }
+      responses:
+        "200":
+          description: Meta guardada.
+  /v1/smart/quotes:
+    post:
+      operationId: smartQuote
+      summary: Calcula el veredicto. Con costos usa la ganancia neta. Sin costos compara la tarifa contra la meta.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [minutes, kilometers, fareCents]
+              properties:
+                minutes: { type: number }
+                kilometers: { type: number }
+                fareCents: { type: integer }
+                pickupKm: { type: number }
+                fuelPricePerLiterCents: { type: integer }
+                litersPer100Km: { type: number }
+                maintenancePerKmCents: { type: integer }
+                commissionPercent: { type: number }
+      responses:
+        "200":
+          description: Decisión con rateCents y meetsTarget. Si hay costos, incluye combustible, mantenimiento, comisión y ganancia.
+        "400":
+          description: error divisor o meta.
+  /v1/smart/decisions:
+    get:
+      operationId: smartList
+      summary: Historial de decisiones de la persona.
+      responses:
+        "200":
+          description: Lista.
+  /v1/smart/decisions/{id}/close:
+    post:
+      operationId: smartClose
+      summary: Marca la decisión como cerrada.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Decisión con closedAt.
+        "404":
+          description: error decision.

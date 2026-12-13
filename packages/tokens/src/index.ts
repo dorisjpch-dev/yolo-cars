@@ -1,0 +1,131 @@
+export const color = {
+  bg: "#F4F4F6",
+  surface: "#FFFFFF",
+  surfaceSunken: "#ECECEF",
+  border: "#E4E5E9",
+  borderInput: "#6B7080",
+  text: "#0B0F19",
+  textMuted: "#5D6370",
+  accent: "#F5C400",
+  accentDrive: "#F5C400",
+  accentSmart: "#F5C400",
+  accentGo: "#F04E23",
+  onAccent: "#111216",
+  ink: "#111216",
+  onInk: "#FFFFFF",
+  onTone: "#FFFFFF",
+  danger: "#CF1B1F",
+  success: "#2F7D32",
+  warning: "#946300",
+  onGo: "#FFFFFF",
+  onAccentMuted: "#4F4510",
+  onAccentDanger: "#C4161C",
+  accentSoft: "#FDF0BF",
+  hero: "#F5C400",
+  onHero: "#111216",
+  onHeroMuted: "#5A4E12",
+  heroPanel: "#FAD84D",
+  heroCircle: "#FFF0BD",
+  heroButton: "#292A2C",
+  onHeroButton: "#FFFFFF",
+  panel: "#292A2C",
+  panelButton: "#3D3F42",
+  onPanel: "#FFFFFF",
+  onPanelMuted: "#A6A8AD",
+  chipOn: "#111216",
+  onChipOn: "#FFFFFF",
+  photo: "#D3DEF4",
+  field: "#F4F4F6",
+  goSoft: "#FDEDE7",
+  amberSoft: "#FBF0CC",
+  dangerSoft: "#FBE3E3",
+  successSoft: "#E5F6EC",
+  washPlus: "#FFE783",
+  washPremium: "#F8EDE6",
+} as const;
+
+export const colorDark = {
+  bg: "#16171C",
+  surface: "#202229",
+  surfaceSunken: "#24262E",
+  border: "#2F313A",
+  borderInput: "#8A8F9C",
+  text: "#F2F2EE",
+  textMuted: "#9CA0AB",
+  accent: "#F5C400",
+  accentDrive: "#F5C400",
+  accentSmart: "#F5C400",
+  accentGo: "#F04E23",
+  onAccent: "#111216",
+  ink: "#F2F2EE",
+  onInk: "#111216",
+  onTone: "#111216",
+  danger: "#F0A0A0",
+  success: "#8ED4AE",
+  warning: "#E6C07A",
+  onGo: "#FFFFFF",
+  onAccentMuted: "#4F4510",
+  onAccentDanger: "#C4161C",
+  accentSoft: "#3B3217",
+  hero: "#18191B",
+  onHero: "#F2F2EE",
+  onHeroMuted: "#9CA0AB",
+  heroPanel: "#27292B",
+  heroCircle: "#27292B",
+  heroButton: "#F5C400",
+  onHeroButton: "#111216",
+  panel: "#27292B",
+  panelButton: "#38393D",
+  onPanel: "#FFFFFF",
+  onPanelMuted: "#A6A8AD",
+  chipOn: "#2E3033",
+  onChipOn: "#FFFFFF",
+  photo: "#111A2C",
+  field: "#27292B",
+  goSoft: "#3A1C12",
+  amberSoft: "#3B3217",
+  dangerSoft: "#3A1F1F",
+  successSoft: "#12281B",
+  washPlus: "#4A3F0F",
+  washPremium: "#33241C",
+} as const;
+
+// Go usa un negro más puro que el resto de las apps.
+export const colorGoDark = {
+  ...colorDark,
+  bg: "#000000",
+  surface: "#18191B",
+  surfaceSunken: "#27292B",
+  border: "#303134",
+} as const;
+
+export type Palette = { readonly [K in keyof typeof color]: string };
+
+export const accentByApp = {
+  drive: color.accentDrive,
+  smart: color.accentSmart,
+  go: color.accentGo,
+} as const;
+
+export const space = [0, 4, 8, 12, 16, 24, 32, 48, 64] as const;
+
+export const radius = { sm: 8, md: 12, lg: 20, pill: 999 } as const;
+
+export const shadow = {
+  card: {
+    shadowColor: "#1A1814",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.06,
+    shadowRadius: 16,
+    elevation: 2,
+  },
+} as const;
+
+export const type = {
+  xs: { size: 12, line: 16, weight: "500" },
+  sm: { size: 14, line: 20, weight: "400" },
+  base: { size: 16, line: 24, weight: "400" },
+  lg: { size: 20, line: 28, weight: "600" },
+  xl: { size: 28, line: 34, weight: "700" },
+  display: { size: 40, line: 44, weight: "700" },
+} as const;

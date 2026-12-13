@@ -1,0 +1,87 @@
+name: EAS
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: App
+        required: true
+        type: choice
+        options:
+          - yolo-drive
+          - yolo-smart
+          - yolo-go
+      action:
+        description: Acción
+        required: true
+        type: choice
+        options:
+          - build
+          - update
+          - submit
+      profile:
+        description: Perfil de build o canal de update
+        required: true
+        default: preview
+        type: choice
+        options:
+          - development
+          - preview
+          - production
+      platform:
+        description: Plataforma
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - android
+          - ios
+
+jobs:
+  eas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rechazar submit del development build
+        if: inputs.action == 'submit' && inputs.profile == 'development'
+        run: |
+          echo "El perfil development no se envía a las tiendas."
+          exit 1
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.20.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: 28.2.0
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build
+        if: inputs.action == 'build'
+        working-directory: apps/${{ inputs.app }}
+        run: eas build --profile ${{ inputs.profile }} --platform ${{ inputs.platform }} --non-interactive
+
+      - name: Update
+        if: inputs.action == 'update'
+        working-directory: apps/${{ inputs.app }}
+        run: |
+          if [ "${{ inputs.platform }}" = "all" ]; then
+            eas update --channel ${{ inputs.profile }} --non-interactive
+          else
+            eas update --channel ${{ inputs.profile }} --platform ${{ inputs.platform }} --non-interactive
+          fi
+
+      - name: Submit
+        if: inputs.action == 'submit'
+        working-directory: apps/${{ inputs.app }}
+        run: eas submit --profile ${{ inputs.profile }} --platform ${{ inputs.platform }} --latest --non-interactive
